@@ -125,6 +125,16 @@ def load_california_data() -> pd.DataFrame:
     return data.frame
 
 
+def format_prediksi_harga(nilai: float, satuan: str) -> str:
+    """Memformat hasil prediksi harga; jika >= 1.000 Juta Rp, tambahkan konversi dalam kurung (Miliar)."""
+    teks_dasar = f"{nilai:,.2f} {satuan}"
+    if satuan == "Juta Rp" and abs(nilai) >= 1000:
+        nilai_miliar = nilai / 1000.0
+        miliar_str = f"{nilai_miliar:,.2f}".rstrip("0").rstrip(".")
+        return f"{teks_dasar} ({miliar_str} Miliar)"
+    return teks_dasar
+
+
 # ==============================================================================
 # FUNGSI PREPROCESSING (5 TAHAPAN)
 # ==============================================================================
@@ -707,10 +717,10 @@ with tab5:
         res_c1, res_c2 = st.columns(2)
         res_c1.metric(
             label="Estimasi Linear Regression",
-            value=f"{pred_val_lr:,.2f} {satuan_harga}",
+            value=format_prediksi_harga(pred_val_lr, satuan_harga),
         )
         res_c2.metric(
             label="Estimasi Random Forest Regressor (Rekomendasi)",
-            value=f"{pred_val_rf:,.2f} {satuan_harga}",
+            value=format_prediksi_harga(pred_val_rf, satuan_harga),
             delta=f"{pred_val_rf - pred_val_lr:+,.2f} vs Linear Reg",
         )
